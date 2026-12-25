@@ -27,6 +27,7 @@ class Settings:
     keyword_status: str = "статус vpn"
     model_path: str = str(BASE / "model")
     language: str = "ru"
+    ui_language: str = "ru"
     sensitivity: float = 0.55
     microphone: str = ""
     listen: bool = False
