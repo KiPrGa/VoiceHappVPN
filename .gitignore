@@ -1,0 +1,22 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# PyInstaller output
+/build/
+/dist/
+*.spec
+
+# Local speech models and app data
+/model/
+/vosk-model-*/
+settings.json
+assistant.log
+
+# Local credentials / editor files
+.env
+.idea/
+.vscode/
+Desktop.ini
