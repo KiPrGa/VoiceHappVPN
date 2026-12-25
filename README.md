@@ -1,16 +1,79 @@
 # VoiceHappVPN
 
-Windows desktop helper that switches the current Windows user's system proxy between direct access and HAPP's local HTTP inbound. It includes a dark dashboard, system-tray controls, and optional offline speech recognition with Vosk.
+<p align="center">
+  <img src="voicevpn/assets/app_icon.png" width="112" alt="Иконка VoiceHappVPN">
+</p>
 
-## What it controls
+<p align="center">
+  Голосовое переключение системного прокси Windows на локальный HTTP inbound HAPP.
+</p>
 
-The app points Windows Internet Settings (WinINET) at HAPP's local HTTP endpoint, such as `127.0.0.1:PORT`, after checking that the loopback port accepts connections. “Direct” disables the Windows proxy, PAC URL, and auto-detect settings. Before the first switch, the app saves the previous proxy settings so they can be restored from Settings.
+<p align="center">
+  <a href="https://github.com/KiPrGa/VoiceHappVPN/releases/latest">Релизы</a>
+  ·
+  <a href="https://github.com/KiPrGa/VoiceHappVPN/releases/latest/download/VoiceVPNAssistant.exe">Скачать EXE</a>
+</p>
 
-This is a system-proxy switch, not a full-tunnel VPN. Apps that ignore Windows system proxy settings, including some games and UDP-based software, may continue to connect directly. HAPP must already be connected and its HTTP inbound must remain available.
+VoiceHappVPN — небольшое Windows-приложение с тёмным интерфейсом, управлением из системного трея и локальным распознаванием речи через Vosk. Оно переключает системный прокси текущего пользователя между локальным HTTP inbound HAPP и прямым подключением.
 
-## Run from source
+> **Важно:** приложение не создаёт VPN-туннель и не подключает HAPP само. Сначала подключитесь в HAPP и включите там HTTP inbound. VoiceHappVPN меняет только системные настройки прокси Windows. Программы, которые обходят системный прокси, и UDP-трафик могут продолжить идти напрямую.
 
-Use Python 3.12 or newer on Windows. In PowerShell:
+## Скачать и запустить
+
+1. Откройте [последний релиз](https://github.com/KiPrGa/VoiceHappVPN/releases/latest).
+2. Скачайте `VoiceVPNAssistant.exe` и запустите его. Python для готового EXE не нужен.
+3. Настройте HAPP и адрес локального HTTP inbound по инструкции ниже.
+4. Чтобы использовать голос, отдельно скачайте и распакуйте модель Vosk, затем выберите её в настройках приложения.
+
+Модель речи не входит в EXE и не хранится в этом репозитории. Это позволяет не публиковать большой файл модели и оставить выбор языка за пользователем.
+
+## Настройка HAPP
+
+1. Подключитесь к своему профилю в HAPP.
+2. Включите **Enable HTTP inbound** и привяжите его к `127.0.0.1` (или `localhost`). Уточните порт, который показывает конфигурация HAPP.
+3. Откройте VoiceHappVPN → **Настройки** → **Прокси HAPP**. Укажите адрес в формате `127.0.0.1:PORT`, например `127.0.0.1:2080`. Вводите только `host:port`, без `http://`.
+4. Если HAPP уже установил этот адрес как текущий системный прокси Windows, нажмите **Подставить текущий адрес**.
+5. Сохраните настройки и нажмите **Через HAPP** на главном экране. Приложение проверит доступность локального порта и переключит системный прокси Windows.
+
+Кнопка **Напрямую** отключает системный прокси. В настройках также есть действие **Восстановить исходные настройки**, если нужно вернуть значения, которые были до первого переключения.
+
+## Голосовое управление
+
+Распознавание выполняется локально с помощью Vosk: микрофонный звук не отправляется сторонним сервисам. Для проверки сначала настройте модель и микрофон, а затем включите прослушивание на главном экране. Индикатор покажет состояние микрофона и распознавания.
+
+По умолчанию используются фразы:
+
+| Фраза | Действие |
+| --- | --- |
+| «VPN» или «Включи VPN» | Переключить системный прокси на HAPP |
+| «Выключи VPN» | Выключить системный прокси |
+| «Статус VPN» | Озвучить текущий статус |
+
+Фразы, язык (`ru` или `en`), микрофон и чувствительность распознавания настраиваются в разделе **Настройки**. Для английского выберите английскую модель Vosk; для русского — русскую.
+
+### Установка модели Vosk
+
+1. Скачайте подходящую модель с [официального списка моделей Vosk](https://alphacephei.com/vosk/models). Для начала подойдёт небольшая русская модель `vosk-model-small-ru-0.22`.
+2. Распакуйте архив, например в `C:\VoskModels\vosk-model-small-ru-0.22`.
+3. В приложении откройте **Настройки** → **Модель Vosk** → **Выбрать папку модели…** и выберите именно распакованную папку.
+4. Для теста включите прослушивание и произнесите одну из настроенных команд.
+
+Используйте путь без кириллических символов, например `C:\VoskModels\...`. На некоторых системах нативная библиотека Vosk не может открыть модель из пути с кириллицей и показывает ошибку `Failed to create a model`.
+
+## Возможности
+
+- Переключение системного прокси Windows на локальный HTTP endpoint HAPP и обратно.
+- Проверка доступности локального порта перед включением прокси.
+- Локальное распознавание речи Vosk, выбор микрофона, языка и чувствительности.
+- Системный трей, скрытие окна при закрытии и настройка автозапуска Windows.
+- История команд, уведомления, локальное хранение настроек и журнала.
+- Тёмный интерфейс с отдельными экранами обзора, команд и настроек.
+
+Настройки и журналы хранятся локально в `%APPDATA%\VoiceVPNAssistant`.
+
+## Запуск из исходников
+
+Требуется Windows 10/11 и Python 3.12 или новее. В PowerShell из папки репозитория выполните:
 
 ```powershell
 py -3 -m venv .venv
@@ -18,13 +81,9 @@ py -3 -m venv .venv
 .venv\Scripts\python.exe main.py
 ```
 
-For voice control, install a Vosk model separately from the [official model list](https://alphacephei.com/vosk/models), extract it, then choose its folder in Settings. Keep the model path ASCII-only on Windows (for example, `C:\VoskModels\vosk-model-small-ru-0.22`); the Vosk native library may fail to load a model from a path containing Cyrillic characters. The model is not committed or bundled in the release.
+Для голосового управления дополнительно нужна распакованная модель Vosk. Пакеты Python устанавливаются локально и не включают модель.
 
-To connect HAPP, enable `Enable HTTP inbound` in HAPP and bind it to `127.0.0.1`. In the app's Settings, use “Import current Windows proxy” if HAPP has set a local system proxy, or enter the HTTP endpoint manually. The app checks the port before switching Windows.
-
-Voice phrases default to “Включи VPN”/“VPN” (use HAPP), “Выключи VPN” (direct), and “Статус VPN” (speak current proxy mode). Recognition runs locally; audio is not sent to a service.
-
-## Build the EXE
+## Сборка EXE
 
 ```powershell
 py -3 -m venv .venv
@@ -32,8 +91,15 @@ py -3 -m venv .venv
 .\build.ps1
 ```
 
-The executable is written to `dist\VoiceVPNAssistant.exe`. The PyInstaller build includes application dependencies and the app icon. The Vosk speech model remains external.
+Готовый файл появится в `dist\VoiceVPNAssistant.exe`. Сборка упаковывает приложение и его библиотеки; модель Vosk нужно установить отдельно.
 
-## Data and privacy
+## Если что-то не работает
 
-Settings and logs are stored under `%APPDATA%\VoiceVPNAssistant`. They are local runtime data and are not part of this repository.
+- **Прокси не включается:** проверьте, что HAPP подключён, HTTP inbound включён и слушает `127.0.0.1`; затем проверьте порт и адрес `host:port` в настройках VoiceHappVPN.
+- **`Failed to create a model`:** распакуйте модель и выберите её корневую папку. Переместите модель в путь без кириллицы, например `C:\VoskModels\vosk-model-small-ru-0.22`.
+- **Микрофон не активен:** проверьте разрешение микрофона для классических приложений в параметрах конфиденциальности Windows; пустой индекс устройства использует микрофон Windows по умолчанию.
+- **Некоторые приложения не используют прокси:** VoiceHappVPN переключает прокси Windows для программ, которые учитывают системные настройки. Это не принудительная маршрутизация всего трафика и не полноценный VPN.
+
+## Лицензия
+
+Лицензия проекта пока не выбрана. Публичная доступность репозитория сама по себе не задаёт условия повторного использования кода.
